@@ -1,46 +1,212 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer base {
-  :root {
-    --background: 0, 0%, 98%;
-    --foreground: 222.2 84% 4.9%;
+/*
+ * Graphite neutrals with a cranberry accent; pine green for "done", gold only on the tree and bow.
+ * Every colour is a token; light/dark only swap token values.
+ * The default Tailwind palette is removed so nothing off-system can creep in.
+ */
+@theme {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-green: var(--green);
+  --color-gold: var(--gold);
+  --color-on-red: #ffffff;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+  --shadow-card: var(--shadow);
 
-    --secondary: 0, 0%, 9%;
-    --secondary-foreground: 0, 0%, 98%;
+  --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
+  @keyframes pulse-dot {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+:root {
+  --paper: #f5f5f3;
+  --card: #ffffff;
+  --soft: #f0f0ed;
+  --rule: #e6e5e0;
+  --rule-strong: #d4d3cd;
+  --ink: #111110;
+  --ink-2: #52514e;
+  --muted: #8a8983;
+  --red: #c62a36;
+  --red-soft: #fbecec;
+  --green: #18794e;
+  --gold: #c9971f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px -4px rgb(0 0 0 / 0.08);
+  color-scheme: light;
+}
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+/* Dark: follows the system unless the viewer picked a theme (data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0b0b0a;
+    --card: #141413;
+    --soft: #1b1b19;
+    --rule: #232321;
+    --rule-strong: #32322f;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #85847e;
+    --red: #e5484d;
+    --red-soft: #2a1515;
+    --green: #3fb27f;
+    --gold: #e0b04a;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0b0b0a;
+  --card: #141413;
+  --soft: #1b1b19;
+  --rule: #232321;
+  --rule-strong: #32322f;
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #85847e;
+  --red: #e5484d;
+  --red-soft: #2a1515;
+  --green: #3fb27f;
+  --gold: #e0b04a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+@utility text-reveal {
+  font-size: clamp(2.75rem, 12vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+/* Small uppercase mono labels. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+@layer components {
+  /* Snow: faint dots drifting down behind everything. */
+  .snow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .snow > span {
+    position: absolute;
+    top: -2vh;
+    border-radius: 9999px;
+    background: var(--muted);
+    opacity: 0.14;
+    animation: snowfall linear infinite;
+  }
+  @keyframes snowfall {
+    to {
+      transform: translate3d(var(--drift), var(--fall, 104vh), 0);
+    }
+  }
+  /* Snow confined to a card instead of the whole window. */
+  .snow-contained {
+    position: absolute;
+    z-index: 0;
+    --fall: 34rem;
+  }
+  .snow-contained > span {
+    opacity: 0.22;
+    background: var(--ink-2);
+  }
 
-    --radius: 0.5rem;
+  /* Tree lights twinkle out of step; the star breathes. */
+  .tree-light {
+    transform-box: fill-box;
+    transform-origin: center;
+    filter: drop-shadow(0 0 2.5px currentColor);
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.75);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+  .tree-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: star-glow 3.2s ease-in-out infinite;
+  }
+  @keyframes star-glow {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+      filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gold) 60%, transparent));
+    }
+    50% {
+      transform: scale(1.08) rotate(8deg);
+      filter: drop-shadow(0 0 10px var(--gold));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .snow {
+      display: none;
+    }
+    .tree-light,
+    .tree-star {
+      animation: none;
+    }
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
+  html {
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-background text-foreground;
+    position: relative;
+    isolation: isolate;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--red);
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 }
